@@ -1,152 +1,112 @@
+/* torodem: layout and colours modelled on xbox.com, June 2004 */
+html{background:#e7e7e7}
+body{margin:0;font:11px/1.5 Verdana,Arial,Helvetica,sans-serif;color:#000;background:#e7e7e7}
+a{color:#6b3fa0;text-decoration:none}
+a:hover{text-decoration:underline}
+a:active{color:#4f2d7a}
+h1,h2,h3{font-family:Arial,Helvetica,sans-serif;margin:0 0 4px}
+h1{font-size:19px;line-height:22px}
+h2{font-size:15px}
+h3{font-size:13px}
+p{margin:0 0 8px}
+img{border:0}
 
-:root{
-  --black:#050805;
-  --dark:#0d140a;
-  --panel:#121c0e;
-  --green:#8fd11f;
-  --green-lt:#c9f56b;
-  --green-dk:#2f5d05;
-  --line:#2f4a1c;
-  --text:#b9c4ad;
-  --white:#f4f8ec;
-  --hud:#7fd6ff;
-  --gold:#ffcc00;
-}
-*{box-sizing:border-box}
-html{background:var(--black)}
-body{
-  margin:0;padding:0 0 30px;color:var(--text);
-  font:12px/1.5 Verdana,Tahoma,Arial,sans-serif;
-  background:
-    radial-gradient(ellipse 900px 420px at 50% -60px,rgba(143,209,31,.55),rgba(143,209,31,.12) 55%,transparent 75%),
-    linear-gradient(#050805,#0a1106 600px,#050805);
-}
-a{color:var(--green)}
-a:hover{color:var(--gold)}
-a:focus-visible{outline:2px dotted var(--gold);outline-offset:2px}
+#main{width:770px;margin:0 auto}
 
-/* thin readout strip */
-.hud{background:#000;border-bottom:1px solid var(--green-dk);font:9px "Courier New",monospace;color:var(--hud);letter-spacing:1px}
-.hud div{max-width:900px;margin:0 auto;padding:4px 8px;display:flex;justify-content:space-between}
-.blink{animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{opacity:0}}
+/* ---- header ---- */
+#top{position:relative;height:96px;background:linear-gradient(#fdfdfd,#dcdcdc);border-bottom:1px solid #b9b9b9}
+#toplinks{position:absolute;right:14px;top:5px;font-size:10px}
+#toplinks a{color:#000;margin-left:14px}
+#toplinks a:hover{text-decoration:underline}
+#logo{position:absolute;left:53px;top:20px;display:block}
+#logo img{display:block;width:183px;height:48px}
+#date{position:absolute;left:53px;bottom:6px;font-size:10px;color:#000}
 
-#wrap{max-width:900px;margin:0 auto;padding:0 8px}
+/* ---- nav: black bar, green selected tab ---- */
+#nav{display:flex;margin:0;padding:0 0 0 53px;list-style:none;background:linear-gradient(#dcdcdc,#e7e7e7)}
+#nav li{display:block}
+#nav li:first-child a{border-radius:13px 0 0 0;padding-left:22px}
+#nav a{display:block;padding:0 16px;font-size:10px;line-height:26px;height:26px;color:#fff;background:linear-gradient(#4a4a4a,#000 60%);border-right:1px solid #5b5b5b}
+#nav a:hover{text-decoration:underline;color:#fff}
+#nav li.on a{color:#fff;background:linear-gradient(#a47fd6,#5a3190);font-weight:bold}
+#nav li.end{flex:1;background:#000}
 
-/* masthead */
-header{display:flex;align-items:center;gap:18px;padding:22px 6px 18px;position:relative}
-h1.logo{
-  margin:0;font:bold 58px/1 "Trebuchet MS",Verdana,sans-serif;letter-spacing:-3px;
-  color:var(--white);text-shadow:0 3px 0 #000,0 0 24px rgba(143,209,31,.7);
-}
-h1.logo i{font-style:normal;color:var(--green);letter-spacing:1px;font-size:32px}
-.tag{margin-top:8px;font:10px "Courier New",monospace;color:var(--hud);letter-spacing:1px}
+/* ---- body ---- */
+#body{background:#fff;border-left:5px solid #d5d5d5;border-right:5px solid #d5d5d5;padding:10px 10px 14px;min-height:300px}
+.cols{display:flex;gap:10px;align-items:flex-start}
+.left{flex:1;min-width:0}
+.right{width:190px;flex:none}
 
-/* nav: black bar, glossy green hover */
-nav{
-  display:flex;flex-wrap:wrap;background:linear-gradient(#2a2a2a,#000 55%,#0b0b0b);
-  border:1px solid #000;border-bottom:3px solid var(--green);border-radius:6px 6px 0 0;
-  box-shadow:0 0 0 1px #3b3b3b inset;
-}
-nav a,nav span{padding:11px 22px;font:bold 12px Tahoma,Verdana,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--white);text-decoration:none;border-right:1px solid #222}
-nav a:hover{background:linear-gradient(#c9f56b,#5aa00a);color:#000}
-nav a.on{color:var(--green)}
-nav span{color:#6b7360;margin-left:auto;border:0;font-weight:normal;text-transform:none;letter-spacing:0;cursor:not-allowed}
+.hd{background:linear-gradient(#8a5cc4,#54298a);color:#fff;font:bold 12px Arial,Helvetica,sans-serif;padding:3px 9px;border-top:1px solid #b894e6;margin-top:10px}
+.hd:first-child{margin-top:0}
+.panel{border:1px solid #cfcfcf;border-top:0;padding:9px 10px;margin-bottom:0;background:#fff}
+.hero{background:#ddd3ec;border:1px solid #b9a6d6;padding:16px 18px;margin-bottom:0}
+.hero h1{font-size:24px;line-height:28px;margin-bottom:8px}
+.hero p{font-size:12px;margin-bottom:4px}
+.small{font-size:10px;color:#787878}
 
-/* news bar */
-.news{
-  display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 12px;
-  background:linear-gradient(#a8e03a,#5f9a0c);color:#0a1400;font-weight:bold;
-  border:1px solid #000;border-top:0;
-}
-.news .grow{flex:1}
-.news .new{background:#000;color:var(--green);padding:1px 7px;border-radius:9px;font-size:10px}
+.btn{display:inline-block;padding:2px 16px;border:1px solid #3f2063;background:linear-gradient(#a47fd6,#5a3190);color:#fff!important;font:bold 11px Arial,Helvetica,sans-serif;text-decoration:none!important}
+.btn:hover{background:linear-gradient(#b897e6,#6b3fa0)}
 
-/* glossy pill button */
-.btn{
-  display:inline-block;padding:4px 20px;border-radius:14px;border:1px solid #000;
-  background:linear-gradient(#e3ffa2 0,#9ad827 48%,#4c8506 52%,#78b715 100%);
-  color:#0a1400!important;font:bold 11px Tahoma,sans-serif;text-decoration:none;
-  box-shadow:0 1px 0 rgba(255,255,255,.3),inset 0 1px 0 #fff;
-}
-.btn:hover{background:linear-gradient(#fff,#c9f56b 48%,#7fc218 52%,#a8e03a 100%);text-decoration:none}
+.bul{list-style:none;margin:0;padding:0}
+.bul li{margin:0 0 6px;padding-left:12px;position:relative}
+.bul li::before{content:"";position:absolute;left:0;top:5px;width:5px;height:5px;background:#6b3fa0}
+.bul small{display:block;color:#787878;font-size:10px}
 
-/* layout */
-.cols{display:flex;gap:12px;margin-top:12px;align-items:flex-start}
-.main{flex:1;min-width:0}
-.side{width:270px;flex:none}
-.single{max-width:100%}
+.promo{text-align:center}
+.promo img{display:block;width:100%;height:auto;border:1px solid #999;margin-bottom:6px}
+.promo p{margin-bottom:6px}
 
-/* boxes: rounded, dark, green glossy header */
-.box{margin-bottom:12px;background:var(--panel);border:1px solid #000;border-radius:7px;box-shadow:0 0 0 1px var(--line),0 6px 14px rgba(0,0,0,.6);overflow:hidden}
-.box>h2{
-  margin:0;padding:5px 12px;font:bold 12px Verdana,sans-serif;color:#fff;
-  background:linear-gradient(#6fae14,#2f5d05 50%,#254c03 52%,#3d7508);
-  border-bottom:1px solid #000;text-shadow:0 1px 0 #000;
-  display:flex;justify-content:space-between;
-}
-.box>h2 small{font:9px "Courier New",monospace;color:#d2f59a}
-.in{padding:11px 13px}
-.in h3{margin:0 0 3px;font:bold 13px Verdana,sans-serif;color:var(--white)}
-.in p{margin:0 0 9px}
+iframe{display:block;border:1px solid #999;max-width:100%;margin-top:6px;background:#fff}
 
-.hero{
-  padding:26px 20px;min-height:160px;border-bottom:1px solid #000;
-  background:radial-gradient(circle at 88% 45%,rgba(143,209,31,.65),transparent 52%),linear-gradient(135deg,#050805,#1a2a10);
-}
-.hero h3{margin:0 0 6px;font:bold 36px/1.1 "Trebuchet MS",sans-serif;color:var(--white);text-shadow:0 2px 0 #000}
-.hero p{margin:3px 0;font-size:13px}
-.hero .join{margin-top:14px;font:11px "Courier New",monospace;color:var(--hud)}
-
-iframe{display:block;border:1px solid #000;max-width:100%;background:#000;margin-top:6px}
-
-/* sidebar */
-.capsule{display:flex;gap:10px;align-items:center}
-.capsule .art{
-  flex:none;width:84px;height:84px;border-radius:50%;
-  background:radial-gradient(circle at 36% 28%,#f2ffc4,#8fd11f 40%,#1a3503);
-  box-shadow:0 0 14px rgba(143,209,31,.6);display:grid;place-items:center;
-  font:bold 34px Georgia,serif;color:#fff;text-shadow:0 2px 0 #000;
-}
-.links{list-style:none;margin:0;padding:0}
-.links li{border-bottom:1px solid #1d2d12;padding:6px 0 6px 16px;position:relative}
-.links li:last-child{border:0}
-.links li::before{content:"";position:absolute;left:2px;top:11px;border:4px solid transparent;border-left:7px solid var(--green)}
-.links small{display:block;color:#7c866f;font-size:10px}
-
-
-footer{margin-top:14px;padding-top:14px;border-top:2px solid var(--green-dk);text-align:center;font-size:10px;color:#6f7a62}
-footer img{display:block;margin:0 auto 6px;max-width:100%}
-
-@media (max-width:720px){
-  .cols{flex-direction:column}
-  .side{width:100%}
-  header{gap:12px}
-  h1.logo{font-size:38px}
-  nav span{margin-left:0}
-}
-@media (prefers-reduced-motion:reduce){
-  .blink{animation:none}
-}
-
-/* ---- subpages ---- */
-.readout{font:11px "Courier New",monospace;color:var(--hud);margin:0 0 9px}
-.pagehead{padding:4px 2px 12px}
-.pagehead h2{margin:0;font:bold 30px "Trebuchet MS",sans-serif;color:var(--white);text-shadow:0 2px 0 #000,0 0 18px rgba(143,209,31,.5)}
-.pagehead p{margin:3px 0 0;color:var(--text)}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;align-items:start}
-.shot{margin:0;background:#000;border:1px solid #000;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 4px 10px rgba(0,0,0,.6)}
+/* ---- gallery ---- */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;align-items:start}
+.shot{margin:0;border:1px solid #cfcfcf;background:#f4f4f4}
 .shot img{display:block;width:100%;height:auto}
-.shot figcaption{padding:3px 9px;font:10px "Courier New",monospace;color:var(--green-lt);background:linear-gradient(#233916,#0d1608);border-top:1px solid #000}
-.field{display:block;margin:0 0 10px}
-.field span{display:block;font:10px "Courier New",monospace;color:var(--hud);margin-bottom:2px}
-.field input{width:100%;max-width:360px;padding:5px 8px;background:#000;color:var(--green-lt);border:1px solid var(--green-dk);border-radius:4px;font:12px "Courier New",monospace}
-.field input:focus{outline:2px solid var(--green);outline-offset:1px}
-.notice{padding:10px 13px;border-left:4px solid var(--green);background:#0a1206;margin-bottom:12px;border-radius:0 6px 6px 0;box-shadow:0 0 0 1px var(--line)}
-details{margin-bottom:8px;border:1px solid #000;border-radius:6px;background:var(--panel);box-shadow:0 0 0 1px var(--line);overflow:hidden}
-summary{padding:6px 12px;cursor:pointer;font-weight:bold;color:var(--white);background:linear-gradient(#2a2a2a,#000)}
-summary:hover{color:var(--green)}
-details p{margin:0;padding:10px 13px}
-.cta{text-align:center;margin:14px 0}
-.cta .btn{padding:7px 30px;font-size:13px}
-.topics{font-size:13px}
+.shot figcaption{padding:3px 7px;font-size:10px;color:#787878;border-top:1px solid #cfcfcf;background:#fff}
+
+/* ---- chat ---- */
+#login{max-width:400px;margin:6px auto}
+#login .tabs{display:flex;gap:4px;margin-bottom:10px}
+#login .tabs button{flex:1;padding:3px;border:1px solid #999;background:#eee;font:bold 11px Verdana,sans-serif;cursor:pointer}
+#login .tabs button.on{background:linear-gradient(#a47fd6,#5a3190);color:#fff;border-color:#3f2063}
+.lf{display:block;margin:0 0 8px}
+.lf span{display:block;font-size:10px;color:#787878;margin-bottom:1px}
+.lf input{width:100%;padding:4px 6px;border:1px solid #999;font:12px Verdana,sans-serif}
+.lf input:focus,#msgin:focus{outline:2px solid #6b3fa0}
+#loginerr{min-height:15px;color:#b00;margin:0 0 6px}
+.fine{margin:10px 0 0;font-size:10px;color:#787878}
+#app{display:grid;grid-template-columns:150px 1fr 140px;grid-template-rows:420px auto;gap:10px}
+#app[hidden]{display:none}
+#app .col{display:flex;flex-direction:column;min-height:0;border:1px solid #cfcfcf}
+#app .col .hd{margin:0}
+#tabs,#users{list-style:none;margin:0;padding:3px;overflow-y:auto;flex:1}
+#tabs button,#users button{display:block;width:100%;text-align:left;padding:2px 6px;background:none;border:0;font:11px "Courier New",monospace;color:#000;cursor:pointer}
+#tabs button:hover,#users button:hover{background:#efe9f7}
+#tabs button.on{background:linear-gradient(#a47fd6,#5a3190);color:#fff;font-weight:bold}
+#tabs button .n{float:right;background:#c00;color:#fff;border-radius:8px;padding:0 5px;font-size:9px}
+#log{flex:1;overflow-y:auto;padding:5px 8px;font:12px/1.45 "Courier New",monospace;background:#fff;word-break:break-word}
+.line .t{color:#999;margin-right:6px}
+.line .who{font-weight:bold;margin-right:6px}
+.line.me .who{text-decoration:underline}
+.line.sys{color:#787878}
+.line.err{color:#b00}
+.line.act{color:#6b3fa0}
+#inputbar{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+#msgin{flex:1;padding:6px 8px;border:1px solid #999;font:13px "Courier New",monospace}
+#inputbar button{cursor:pointer;padding:4px 18px}
+
+/* ---- footer ---- */
+#foot{width:770px;box-sizing:border-box;padding:14px 10px;text-align:center;font-size:10px;color:#787878;background:#d5d5d5;border-top:1px solid #b9b9b9}
+#foot a{color:#787878}
+#foot a:hover{text-decoration:underline}
+
+@media (max-width:790px){
+  #main,#foot{width:100%}
+  .cols{flex-direction:column}
+  .right{width:100%}
+  #app{grid-template-columns:1fr;grid-template-rows:auto 340px auto auto}
+  #users-col{display:none}
+  #logo{left:14px}#date{left:14px}#nav{padding-left:0}
+  #nav li:first-child a{border-radius:0}
+}

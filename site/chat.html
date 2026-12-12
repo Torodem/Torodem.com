@@ -3,58 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>torodem — chat</title>
+<title>torodem: chat</title>
 <link rel="stylesheet" href="torodem.css">
-<style>
-
-#login{max-width:420px;margin:14px auto}
-#login .tabs{display:flex;gap:6px;margin-bottom:10px}
-#login .tabs button{flex:1;padding:4px;border:1px solid #000;border-radius:4px;background:#0d1608;color:var(--text);font:bold 11px Tahoma,sans-serif;cursor:pointer}
-#login .tabs button.on{background:linear-gradient(#a8e03a,#5f9a0c);color:#0a1400}
-.lf{display:block;margin:0 0 9px}
-.lf span{display:block;font:10px "Courier New",monospace;color:var(--hud);margin-bottom:2px}
-.lf input{width:100%;padding:6px 8px;background:#000;color:var(--green-lt);border:1px solid var(--green-dk);border-radius:4px;font:13px "Courier New",monospace}
-.lf input:focus,#msgin:focus{outline:2px solid var(--green);outline-offset:1px}
-#loginerr{min-height:16px;color:#ff8a7a;margin:0 0 8px;font-size:11px}
-.fine{margin:10px 0 0;font-size:10px;color:#7c866f}
-#app{display:grid;grid-template-columns:150px 1fr 140px;grid-template-rows:440px auto;gap:8px;margin-top:12px}
-#app[hidden]{display:none}
-#app .box{margin:0;display:flex;flex-direction:column;min-height:0}
-#tabs,#users{list-style:none;margin:0;padding:4px;overflow-y:auto;flex:1}
-#tabs button,#users button{display:block;width:100%;text-align:left;padding:3px 7px;background:none;border:0;border-radius:3px;color:var(--text);font:11px "Courier New",monospace;cursor:pointer}
-#tabs button:hover,#users button:hover{background:#1d2d12;color:var(--white)}
-#tabs button.on{background:linear-gradient(#a8e03a,#5f9a0c);color:#0a1400;font-weight:bold}
-#tabs button .n{float:right;background:#c00;color:#fff;border-radius:8px;padding:0 5px;font-size:9px}
-#log{flex:1;overflow-y:auto;padding:6px 9px;font:12px/1.45 "Courier New",monospace;background:#050a03;word-break:break-word}
-.line .t{color:#5d6b50;margin-right:6px}
-.line .who{font-weight:bold;margin-right:6px}
-.line.me .who{text-decoration:underline}
-.line.sys,.line.err{color:var(--hud)}
-.line.err{color:#ff8a7a}
-.line.act{color:var(--green-lt)}
-#inputbar{grid-column:1/-1;display:flex;gap:8px;align-items:center}
-#msgin{flex:1;padding:7px 10px;background:#000;color:var(--white);border:1px solid var(--green-dk);border-radius:4px;font:13px "Courier New",monospace}
-#inputbar button{border:1px solid #000;cursor:pointer}
-@media (max-width:720px){
-  #app{grid-template-columns:1fr;grid-template-rows:auto 360px auto auto}
-  #app .box:first-child #tabs button{display:inline-block;width:auto}
-  #users-box{display:none}
-}
-</style>
 </head>
 <body>
-<div class="hud"><div><span>SYS://TORODEM.COM &nbsp; ONLINE</span><span>now joining.. chat <span class="blink">_</span></span></div></div>
-<div id="wrap">
-<header>
-    <div><h1 class="logo">torodem<i>.com</i></h1><div class="tag">&#9658; chat</div></div>
-</header>
-<nav aria-label="Main"><a href="/">home</a><a href="/gallery">gallery</a><a href="/contact">contact</a><a class="on" href="/chat">chat</a></nav>
+<div id="main">
+<div id="top">
+  <div id="toplinks"><a href="https://torodem.bandcamp.com">bandcamp</a><a href="https://www.youtube.com/@torodem">youtube</a><a href="https://www.youtube.com/@aphexlarp">aphexlarp</a></div>
+  <div id="logo">torodem<span>.com</span></div>
+  <div id="date"></div>
+</div>
+<ul id="nav"><li><a href="/">home</a></li><li><a href="/gallery">gallery</a></li><li><a href="/contact">contact</a></li><li class="on"><a href="/chat">chat</a></li><li class="end"></li></ul>
+<div id="body">
 
-<div class="pagehead" style="margin-top:12px"><h2>chat</h2><p>irc-style chat for people with an account</p></div>
-
-<div id="login" class="box">
-  <h2>sign in <small>[ secure ]</small></h2>
-  <div class="in">
+<div id="login">
+  <div class="hd">sign in</div>
+  <div class="panel">
     <div class="tabs"><button type="button" id="tab-login" class="on">log in</button><button type="button" id="tab-reg">register</button></div>
     <form id="loginform">
       <label class="lf"><span>username</span><input id="user" autocomplete="username" maxlength="16" required></label>
@@ -63,21 +27,19 @@
       <p id="loginerr" role="alert"></p>
       <button class="btn" type="submit" id="go">log in</button>
     </form>
-    <p class="fine">Passwords are hashed on the server (scrypt) and never stored in plain text. Messages are kept in server memory only, last 50 per channel, and are not saved to disk. Direct messages are never stored.</p>
+    <p class="fine">Passwords are hashed on the server and never stored in plain text. Messages are kept in server memory only, last 50 per channel, and are not saved to disk. Direct messages are never stored.</p>
   </div>
 </div>
-
 <div id="app" hidden>
-  <div class="box"><h2>channels</h2><div id="tabs" role="tablist"></div></div>
-  <div class="box"><h2><span id="title">status</span></h2><div id="log" role="log" aria-live="polite"></div></div>
-  <div class="box" id="users-box"><h2>users</h2><ul id="users"></ul></div>
+  <div class="col"><div class="hd">channels</div><div id="tabs" role="tablist"></div></div>
+  <div class="col"><div class="hd" id="title">status</div><div id="log" role="log" aria-live="polite"></div></div>
+  <div class="col" id="users-col"><div class="hd">users</div><ul id="users"></ul></div>
   <form id="inputbar" autocomplete="off">
     <label for="msgin" hidden>message</label>
     <input id="msgin" maxlength="400" placeholder="type a message, or /help" autocomplete="off">
     <button class="btn" type="submit">send</button>
   </form>
 </div>
-
 <script>
 (() => {
 'use strict';
@@ -97,7 +59,7 @@ const buf = k => { if (!bufs.has(k)) bufs.set(k, { lines: [], unread: 0, users: 
 buf('*status');
 
 const hm = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
-const color = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'hsl(' + (70 + h % 130) + ' 70% 62%)'; };
+const color = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'hsl(' + (200 + h % 120) + ' 55% 36%)'; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const tx = o => ws.send(JSON.stringify(o));
 
@@ -245,10 +207,10 @@ $('loginform').onsubmit = e => { e.preventDefault(); connect($('user').value, $(
 $('inputbar').onsubmit = e => { e.preventDefault(); submit($('msgin').value); $('msgin').value = ''; };
 })();
 </script>
-<footer>
-  <a href="/"><img src="torodembadge.png" alt="Torodem" width="88" height="31"></a>
-  &copy; torodem
-</footer>
 </div>
+<div id="foot"><a href="/">home</a> | <a href="/gallery">gallery</a> | <a href="/contact">contact</a> | <a href="/chat">chat</a><br><br>&copy; torodem</div>
+</div>
+<script>document.getElementById('date').textContent=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric'})+' | torodem.com';</script>
+
 </body>
 </html>
