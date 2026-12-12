@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>torodem — chat</title>
+<link rel="stylesheet" href="style.css">
+<style>
+
+#login{max-width:420px;margin:14px auto}
+#login .tabs{display:flex;gap:6px;margin-bottom:10px}
+#login .tabs button{flex:1;padding:4px;border:1px solid #000;border-radius:4px;background:#0d1608;color:var(--text);font:bold 11px Tahoma,sans-serif;cursor:pointer}
+#login .tabs button.on{background:linear-gradient(#a8e03a,#5f9a0c);color:#0a1400}
+.lf{display:block;margin:0 0 9px}
+.lf span{display:block;font:10px "Courier New",monospace;color:var(--hud);margin-bottom:2px}
+.lf input{width:100%;padding:6px 8px;background:#000;color:var(--green-lt);border:1px solid var(--green-dk);border-radius:4px;font:13px "Courier New",monospace}
+.lf input:focus,#msgin:focus{outline:2px solid var(--green);outline-offset:1px}
+#loginerr{min-height:16px;color:#ff8a7a;margin:0 0 8px;font-size:11px}
+.fine{margin:10px 0 0;font-size:10px;color:#7c866f}
+#app{display:grid;grid-template-columns:150px 1fr 140px;grid-template-rows:440px auto;gap:8px;margin-top:12px}
+#app[hidden]{display:none}
+#app .box{margin:0;display:flex;flex-direction:column;min-height:0}
+#tabs,#users{list-style:none;margin:0;padding:4px;overflow-y:auto;flex:1}
+#tabs button,#users button{display:block;width:100%;text-align:left;padding:3px 7px;background:none;border:0;border-radius:3px;color:var(--text);font:11px "Courier New",monospace;cursor:pointer}
+#tabs button:hover,#users button:hover{background:#1d2d12;color:var(--white)}
+#tabs button.on{background:linear-gradient(#a8e03a,#5f9a0c);color:#0a1400;font-weight:bold}
+#tabs button .n{float:right;background:#c00;color:#fff;border-radius:8px;padding:0 5px;font-size:9px}
+#log{flex:1;overflow-y:auto;padding:6px 9px;font:12px/1.45 "Courier New",monospace;background:#050a03;word-break:break-word}
+.line .t{color:#5d6b50;margin-right:6px}
+.line .who{font-weight:bold;margin-right:6px}
+.line.me .who{text-decoration:underline}
+.line.sys,.line.err{color:var(--hud)}
+.line.err{color:#ff8a7a}
+.line.act{color:var(--green-lt)}
+#inputbar{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+#msgin{flex:1;padding:7px 10px;background:#000;color:var(--white);border:1px solid var(--green-dk);border-radius:4px;font:13px "Courier New",monospace}
+#inputbar button{border:1px solid #000;cursor:pointer}
+@media (max-width:720px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto 360px auto auto}
+  #app .box:first-child #tabs button{display:inline-block;width:auto}
+  #users-box{display:none}
+}
+</style>
+</head>
+<body>
+<div class="hud"><div><span>SYS://TORODEM.COM &nbsp; ONLINE</span><span>now joining.. chat <span class="blink">_</span></span></div></div>
+<div id="wrap">
+<header>
+    <div><h1 class="logo">torodem<i>.com</i></h1><div class="tag">&#9658; chat</div></div>
+</header>
+<nav aria-label="Main"><a href="/">home</a><a href="/gallery">gallery</a><a href="/contact">contact</a><a class="on" href="/chat">chat</a></nav>
+
+<div class="pagehead" style="margin-top:12px"><h2>chat</h2><p>irc-style chat for people with an account</p></div>
+
+<div id="login" class="box">
+  <h2>sign in <small>[ secure ]</small></h2>
+  <div class="in">
+    <div class="tabs"><button type="button" id="tab-login" class="on">log in</button><button type="button" id="tab-reg">register</button></div>
+    <form id="loginform">
+      <label class="lf"><span>username</span><input id="user" autocomplete="username" maxlength="16" required></label>
+      <label class="lf"><span>password (10+ characters)</span><input id="pass" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
+      <label class="lf" id="invwrap" hidden><span>invite code</span><input id="invite" autocomplete="off"></label>
+      <p id="loginerr" role="alert"></p>
+      <button class="btn" type="submit" id="go">log in</button>
+    </form>
+    <p class="fine">Passwords are hashed on the server (scrypt) and never stored in plain text. Messages are kept in server memory only, last 50 per channel, and are not saved to disk. Direct messages are never stored.</p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="box"><h2>channels</h2><div id="tabs" role="tablist"></div></div>
+  <div class="box"><h2><span id="title">status</span></h2><div id="log" role="log" aria-live="polite"></div></div>
+  <div class="box" id="users-box"><h2>users</h2><ul id="users"></ul></div>
+  <form id="inputbar" autocomplete="off">
+    <label for="msgin" hidden>message</label>
+    <input id="msgin" maxlength="400" placeholder="type a message, or /help" autocomplete="off">
+    <button class="btn" type="submit">send</button>
+  </form>
+</div>
+
+<script>
+(() => {
+'use strict';
+// Set this to your chat Worker, using wss:// and ending in /ws (e.g. wss://chat.torodem.com/ws)
+const CHAT_URL = 'wss://REPLACE-WITH-CHAT-SERVER-HOST/ws';
+
+const $ = id => document.getElementById(id);
+const loginErr = $('loginerr');
+if (CHAT_URL.includes('REPLACE')) {
+  loginErr.textContent = 'chat is not configured: set CHAT_URL in chat.html';
+  throw new Error('CHAT_URL not set');
+}
+
+let ws = null, me = '', active = '*status', registering = false;
+const bufs = new Map();
+const buf = k => { if (!bufs.has(k)) bufs.set(k, { lines: [], unread: 0, users: new Set() }); return bufs.get(k); };
+buf('*status');
+
+const hm = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const color = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'hsl(' + (70 + h % 130) + ' 70% 62%)'; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const tx = o => ws.send(JSON.stringify(o));
+
+function drawLine(l) {
+  const d = el('div', 'line ' + (l.kind === 'msg' && l.nick === me ? 'msg me' : l.kind));
+  d.append(el('span', 't', hm(l.ts)));
+  if (l.kind === 'msg') {
+    const w = el('span', 'who', '<' + l.nick + '>'); w.style.color = color(l.nick);
+    d.append(w, el('span', '', l.text));
+  } else if (l.kind === 'act') {
+    d.append(el('span', '', '* ' + l.nick + ' ' + l.text));
+  } else {
+    d.append(el('span', '', '-- ' + l.text));
+  }
+  $('log').append(d);
+}
+const scroll = () => { $('log').scrollTop = $('log').scrollHeight; };
+
+function add(key, kind, nick, text, ts = Date.now()) {
+  const b = buf(key);
+  b.lines.push({ kind, nick, text, ts });
+  if (b.lines.length > 300) b.lines.shift();
+  if (key === active) { drawLine(b.lines[b.lines.length - 1]); scroll(); }
+  else { b.unread++; drawTabs(); }
+}
+
+function drawTabs() {
+  const t = $('tabs'); t.replaceChildren();
+  for (const [k, b] of bufs) {
+    const btn = el('button', k === active ? 'on' : '', k === '*status' ? 'status' : k);
+    btn.type = 'button';
+    if (b.unread) btn.append(el('span', 'n', String(b.unread)));
+    btn.onclick = () => setActive(k);
+    t.append(btn);
+  }
+}
+function drawUsers() {
+  const u = $('users'); u.replaceChildren();
+  if (active[0] !== '#') return;
+  for (const n of [...buf(active).users].sort()) {
+    const li = el('li'), b = el('button', '', n); b.type = 'button'; b.style.color = color(n);
+    b.onclick = () => { if (n !== me) setActive('@' + n); };
+    li.append(b); u.append(li);
+  }
+}
+function setActive(k) {
+  active = k; const b = buf(k); b.unread = 0;
+  $('title').textContent = k === '*status' ? 'status' : k;
+  $('log').replaceChildren(); b.lines.forEach(drawLine); scroll();
+  drawTabs(); drawUsers(); $('msgin').focus();
+}
+
+function onMsg(m) {
+  switch (m.t) {
+    case 'authok':
+      me = m.nick; loginErr.textContent = '';
+      $('login').hidden = true; $('app').hidden = false;
+      add('*status', 'sys', '', 'connected as ' + me + '. type /help for commands.');
+      break;
+    case 'authfail': loginErr.textContent = m.error; ws.close(); break;
+    case 'joined': {
+      const b = buf(m.chan); b.users = new Set(m.users);
+      for (const h of m.history) b.lines.push({ kind: h.action ? 'act' : 'msg', nick: h.from, text: h.text, ts: h.ts });
+      b.lines.push({ kind: 'sys', nick: '', text: 'you joined ' + m.chan, ts: Date.now() });
+      setActive(m.chan); break;
+    }
+    case 'join': buf(m.chan).users.add(m.nick); add(m.chan, 'sys', '', m.nick + ' joined'); if (active === m.chan) drawUsers(); break;
+    case 'part': buf(m.chan).users.delete(m.nick); add(m.chan, 'sys', '', m.nick + ' left'); if (active === m.chan) drawUsers(); break;
+    case 'parted': bufs.delete(m.chan); if (active === m.chan) setActive('*status'); else drawTabs(); break;
+    case 'users': buf(m.chan).users = new Set(m.users); if (active === m.chan) drawUsers(); break;
+    case 'msg': add(m.chan, m.action ? 'act' : 'msg', m.from, m.text, m.ts); break;
+    case 'pm': { const o = m.from === me ? m.to : m.from; add('@' + o, 'msg', m.from, m.text, m.ts); break; }
+    case 'list': add(active, 'sys', '', 'channels: ' + m.chans.map(c => c.chan + ' (' + c.count + ')').join(', ')); break;
+    case 'err': add(active, 'err', '', m.text); break;
+  }
+}
+
+function connect(user, pass, invite) {
+  loginErr.textContent = '';
+  $('go').disabled = true;
+  ws = new WebSocket(CHAT_URL);
+  ws.onopen = () => tx({ t: 'auth', user, pass, invite, register: registering });
+  ws.onmessage = e => onMsg(JSON.parse(e.data));
+  ws.onclose = () => {
+    const wasIn = me !== '';
+    me = ''; bufs.clear(); buf('*status'); active = '*status';
+    $('app').hidden = true; $('login').hidden = false; $('go').disabled = false;
+    $('pass').value = '';
+    if (!loginErr.textContent) loginErr.textContent = wasIn ? 'disconnected. log in again to reconnect.' : 'could not connect to the chat server';
+  };
+}
+
+function helpText() {
+  ['/join #channel  join or create a channel', '/part [#channel]  leave a channel or close a message tab',
+   '/msg nick text  private message', '/me text  action', '/who  refresh the user list',
+   '/list  list channels', '/clear  clear this window', '/quit  disconnect'].forEach(t => add(active, 'sys', '', t));
+}
+
+function submit(text) {
+  text = text.trim(); if (!text) return;
+  if (text[0] !== '/') {
+    if (active[0] === '#') tx({ t: 'msg', chan: active, text });
+    else if (active[0] === '@') tx({ t: 'pm', to: active.slice(1), text });
+    else add(active, 'err', '', 'join a channel first: /join #name');
+    return;
+  }
+  const [cmd, ...rest] = text.slice(1).split(' ');
+  const arg = rest.join(' ').trim();
+  switch (cmd.toLowerCase()) {
+    case 'join': tx({ t: 'join', chan: arg }); break;
+    case 'part':
+      if (!arg && active[0] === '@') { bufs.delete(active); setActive('*status'); }
+      else tx({ t: 'part', chan: arg || active });
+      break;
+    case 'me':
+      if (active[0] === '#') tx({ t: 'me', chan: active, text: arg });
+      else add(active, 'err', '', '/me only works in a channel');
+      break;
+    case 'msg': {
+      const sp = arg.indexOf(' ');
+      if (sp < 1) { add(active, 'err', '', 'usage: /msg nick text'); break; }
+      const to = arg.slice(0, sp).toLowerCase();
+      buf('@' + to); setActive('@' + to);
+      tx({ t: 'pm', to, text: arg.slice(sp + 1) }); break;
+    }
+    case 'who': tx({ t: 'who', chan: arg || active }); break;
+    case 'list': tx({ t: 'list' }); break;
+    case 'clear': buf(active).lines = []; setActive(active); break;
+    case 'quit': ws.close(); break;
+    case 'help': helpText(); break;
+    default: add(active, 'err', '', 'unknown command: /' + cmd);
+  }
+}
+
+$('tab-login').onclick = () => setMode(false);
+$('tab-reg').onclick = () => setMode(true);
+function setMode(reg) {
+  registering = reg;
+  $('tab-login').classList.toggle('on', !reg); $('tab-reg').classList.toggle('on', reg);
+  $('invwrap').hidden = !reg; $('invite').required = reg;
+  $('pass').autocomplete = reg ? 'new-password' : 'current-password';
+  $('go').textContent = reg ? 'register' : 'log in'; loginErr.textContent = '';
+}
+$('loginform').onsubmit = e => { e.preventDefault(); connect($('user').value, $('pass').value, $('invite').value); };
+$('inputbar').onsubmit = e => { e.preventDefault(); submit($('msgin').value); $('msgin').value = ''; };
+})();
+</script>
+<footer>
+  <a href="/"><img src="torodembadge.png" alt="Torodem" width="88" height="31"></a>
+  &copy; torodem
+</footer>
+</div>
+</body>
+</html>
