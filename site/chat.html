@@ -10,7 +10,7 @@
 <div id="main">
 <div id="top">
   <div id="toplinks"><a href="https://torodem.bandcamp.com">bandcamp</a><a href="https://www.youtube.com/@torodem">youtube</a><a href="https://www.youtube.com/@aphexlarp">aphexlarp</a></div>
-  <div id="logo">torodem<span>.com</span></div>
+  <a id="logo" href="/"><img src="logo.png" alt="torodem" width="183" height="48"></a>
   <div id="date"></div>
 </div>
 <ul id="nav"><li><a href="/">home</a></li><li><a href="/gallery">gallery</a></li><li><a href="/contact">contact</a></li><li class="on"><a href="/chat">chat</a></li><li class="end"></li></ul>
@@ -23,7 +23,6 @@
     <form id="loginform">
       <label class="lf"><span>username</span><input id="user" autocomplete="username" maxlength="16" required></label>
       <label class="lf"><span>password (10+ characters)</span><input id="pass" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
-      <label class="lf" id="invwrap" hidden><span>invite code</span><input id="invite" autocomplete="off"></label>
       <p id="loginerr" role="alert"></p>
       <button class="btn" type="submit" id="go">log in</button>
     </form>
@@ -137,11 +136,11 @@ function onMsg(m) {
   }
 }
 
-function connect(user, pass, invite) {
+function connect(user, pass) {
   loginErr.textContent = '';
   $('go').disabled = true;
   ws = new WebSocket(CHAT_URL);
-  ws.onopen = () => tx({ t: 'auth', user, pass, invite, register: registering });
+  ws.onopen = () => tx({ t: 'auth', user, pass, register: registering });
   ws.onmessage = e => onMsg(JSON.parse(e.data));
   ws.onclose = () => {
     const wasIn = me !== '';
@@ -199,11 +198,10 @@ $('tab-reg').onclick = () => setMode(true);
 function setMode(reg) {
   registering = reg;
   $('tab-login').classList.toggle('on', !reg); $('tab-reg').classList.toggle('on', reg);
-  $('invwrap').hidden = !reg; $('invite').required = reg;
   $('pass').autocomplete = reg ? 'new-password' : 'current-password';
   $('go').textContent = reg ? 'register' : 'log in'; loginErr.textContent = '';
 }
-$('loginform').onsubmit = e => { e.preventDefault(); connect($('user').value, $('pass').value, $('invite').value); };
+$('loginform').onsubmit = e => { e.preventDefault(); connect($('user').value, $('pass').value); };
 $('inputbar').onsubmit = e => { e.preventDefault(); submit($('msgin').value); $('msgin').value = ''; };
 })();
 </script>

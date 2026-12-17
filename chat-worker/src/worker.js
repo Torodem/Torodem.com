@@ -1,6 +1,6 @@
 // torodem chat: IRC-style chat on Cloudflare Workers + one Durable Object.
-// Secret:  INVITE_CODE      (wrangler secret put INVITE_CODE, min 8 chars)
 // Var:     ALLOWED_ORIGINS  (wrangler.jsonc, e.g. https://torodem.com)
+// Registration is open: anyone who can reach the chat page can create an account.
 import { DurableObject } from 'cloudflare:workers';
 
 const USER_RE = /^[a-z0-9_]{3,16}$/;
@@ -22,15 +22,9 @@ async function derive(pw, salt) {
   const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-512', salt, iterations: 100000 }, key, 512));
 }
-async function safeEqual(a, b) {
-  const ha = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(a)));
-  const hb = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(b)));
-  return crypto.subtle.timingSafeEqual(ha, hb);
-}
 
 export default {
   async fetch(req, env) {
-    if (!env.INVITE_CODE || env.INVITE_CODE.length < 8) throw new Error('INVITE_CODE secret required (min 8 chars)');
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
     if (!allowed.length) throw new Error('ALLOWED_ORIGINS var required');
 
@@ -147,9 +141,6 @@ export class Hub extends DurableObject {
     if (pass.length < 10 || pass.length > 128) return fail('password must be 10-128 characters');
 
     if (m.register === true) {
-      if (typeof m.invite !== 'string' || !(await safeEqual(m.invite, this.env.INVITE_CODE))) {
-        this.recordFail(s.ip); return fail('invalid invite code');
-      }
       if (this.registering.has(user) || await this.ctx.storage.get('acct:' + user)) return fail('username taken');
       this.registering.add(user);
       try {
